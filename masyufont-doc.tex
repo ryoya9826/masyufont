@@ -71,14 +71,14 @@ MIT License の下で配布・改変が可能です．
 エンジン & Lua\LaTeX，p\LaTeX，up\LaTeX．pdf\LaTeX と Xe\LaTeX ではエラーになります \\
 文書クラス & \texttt{bxjsarticle} などの BXJS 文書クラス（\texttt{ja=standard}）を想定しています \\
 DVI ウェア & (u)p\LaTeX では dvipdfmx を想定しています \\
-依存パッケージ & \texttt{iftex}，\texttt{xkeyval}，\texttt{etoolbox}．(u)p\LaTeX では \texttt{pxchfon} \\
+依存パッケージ & \texttt{iftex}，\texttt{xkeyval}，\texttt{etoolbox}．(u)p\LaTeX では \texttt{pxchfon}，Lua\LaTeX でフォントを変えるプリセットでは \texttt{luatexja-fontspec} \\
 \bottomrule
 \end{tabularx}
 \end{center}
 
-Lua\LaTeX では，\verb|\setmainjfont| などの命令を使うために \texttt{luatexja-fontspec} が必要です．
-\texttt{bxjsarticle} を \texttt{lualatex,ja=standard} で使えば自動で読み込まれます．
-ほかの文書クラスでは，\verb|\usepackage{luatexja-fontspec}| を先に書いてください．
+Lua\LaTeX では，\texttt{default} と \texttt{timesnew} を除く本文フォントのプリセットを選ぶと，\texttt{luatexja-fontspec} を自動で読み込みます．
+自分で登録したプリセットで \verb|\setmainjfont| などの命令を使うときは，\verb|\usepackage{luatexja-fontspec}| を \texttt{masyufont} より先に書いてください．
+\texttt{bxjsarticle} を \texttt{lualatex,ja=standard} で使う文書では，書く必要はありません．
 
 \subsection{読み込みと最初の例}
 
@@ -156,9 +156,10 @@ IPA フォントと XITS Math は \TeX\ Live に含まれます．
 \midrule
 \texttt{default} & \texttt{newtxtext} を読み込みます．\cs{masyufont} を使わないときの既定値です \\
 \texttt{timesnew} & \texttt{default} と同じです \\
+\texttt{TimesNewRoman} & 欧文ローマン体だけを Times New Roman にします．\cs{masyufont}\marg{BIZUD} の後に重ねて使えます．(u)p\LaTeX では \texttt{newtxtext} を読み込みます \\
 \texttt{IPA} & 明朝・欧文ローマン体に IPA 明朝，ゴシック・欧文サンセリフ体に IPA ゴシック \\
 \texttt{Kyokasyo} & UD デジタル教科書体（\texttt{UDDigiKyokashoN-R/B}） \\
-\texttt{BIZUD} & BIZ UD 明朝と BIZ UD ゴシック．p\LaTeX では組版が崩れることがあるので，Lua\LaTeX を勧めます \\
+\texttt{BIZUD} & BIZ UD 明朝と BIZ UD ゴシック．(u)p\LaTeX のゴシックは太字（\texttt{BIZ-UDGothicB001.ttf}）です．p\LaTeX では組版が崩れることがあるので，Lua\LaTeX を勧めます \\
 \texttt{BIZUDo} & \texttt{BIZUD} と同じフォントを，(u)p\LaTeX では \texttt{.ttc} から読み込みます \\
 \texttt{oradano} & Oradano 明朝（\texttt{OradanoGSRR.ttf}）を明朝・ゴシックの両方に使います \\
 \texttt{yumin} & 游明朝（\texttt{yumin.ttf}）．(u)p\LaTeX ではゴシックに游ゴシックを使います \\
@@ -209,6 +210,11 @@ IPA フォントと XITS Math は \TeX\ Live に含まれます．
 \section{更新履歴}
 
 \begin{description}
+\item[Version 0.3 (2027-01-01)]
+  BXJS 以外の文書クラスの Lua\LaTeX で，\texttt{IPA}，\texttt{BIZUD} などのプリセットが \verb|\setmainfont| の未定義エラーになる問題を修正．
+  \texttt{TimesNewRoman} プリセットを追加．
+  数式中の数字が Computer Modern になる問題を修正．
+  \texttt{BIZUD} の (u)p\LaTeX 用のゴシック体を \texttt{BIZ-UDGothicB001.ttf} に変更．
 \item[Version 0.2 (2026-11-26)]
   読み込み時に未定義の \verb|\@xp| でエラーになり，どのエンジンでも使えなかった問題を修正．
   \verb|\masyuMathFontDefine| が数式フォントでなく本文フォントのプリセットを登録していた問題を修正．

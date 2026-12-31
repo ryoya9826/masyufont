@@ -6,7 +6,7 @@
 % Author:  Ryoya Ando
 % URL:     https://ryoya9826.github.io/
 %
-% Copyright (C) 2019-2026 Ryoya Ando
+% Copyright (C) 2019-2027 Ryoya Ando
 %
 % This work is released under the MIT License.
 % See the file LICENSE for the full license text.
@@ -27,7 +27,7 @@
 % ----------------------------------------------------------------------------
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{masyufont}[2026/11/26 v0.2 Font presets for pLaTeX and LuaLaTeX]
+\ProvidesPackage{masyufont}[2027/01/01 v0.3 Font presets for pLaTeX and LuaLaTeX]
 \RequirePackage{iftex}
 \RequirePackage{xkeyval}
 \RequirePackage{etoolbox}
@@ -78,6 +78,17 @@
 \@onlypreamble\masyuMainFontDefine
 \@onlypreamble\masyuMathFontDefine
 
+% 本文フォントのプリセットのうち，LuaLaTeX で fontspec の命令を使うもの
+% 数式フォントより先に luatexja-fontspec を読み込む必要があるので，別のキーに分けて登録する．
+% newtx だけを使う文書のエンコーディングを変えないように，ここに挙げたものを選んだときだけ読み込む
+\def\masyu@needfontspec#1{%
+  \@for\masyu@temp:=#1\do{%
+    \edef\masyu@temp{\noexpand\define@key[masyu]{prepare}{\masyu@temp}[]}%
+    \masyu@temp{\ifluatex\RequirePackage{luatexja-fontspec}\fi}%
+  }%
+}
+\masyu@needfontspec{IPA,Kyokasyo,BIZUD,BIZUDo,oradano,yumin,mika,TimesNewRoman}
+
 % ---- プリセットの呼び出し -------------------------------------------------
 \newif\ifmasyu@fontset
 
@@ -88,6 +99,8 @@
       \string\masyufont\space is used more than once}%
   \fi
   \global\masyu@fontsettrue
+  \setkeys*[masyu]{prepare}{#2}%
+  \let\masyu@latemath\relax
   \setkeys[masyu]{mathfont}{#1}%
   \setkeys[masyu]{mainfont}{#2}%
 }
@@ -98,6 +111,7 @@
   \ifmasyu@fontset\else
     \masyufont[default]{default}%
   \fi
+  \masyu@latemath
 }
 
 % ---- 本文フォントのプリセット ---------------------------------------------
@@ -112,6 +126,15 @@
 \masyuMainFontDefine{timesnew}{%
   \RequirePackage{newtxtext}%
   \masyu@packageloaded{newtxtext}%
+}{%
+  \RequirePackage{newtxtext}%
+  \masyu@packageloaded{newtxtext}%
+}
+
+% 欧文だけを変えるので，\masyufont{BIZUD}\masyufont{TimesNewRoman} のように重ねて使える
+\masyuMainFontDefine{TimesNewRoman}{%
+  \setmainfont[Ligatures=TeX]{Times New Roman}%
+  \masyu@fontselected{Times New Roman}%
 }{%
   \RequirePackage{newtxtext}%
   \masyu@packageloaded{newtxtext}%
@@ -151,9 +174,9 @@
   \masyu@fontselected{BIZ-UDMinchoM.ttc}\masyu@fontselected{BIZ-UDGothicR.ttc}%
 }{%
   \setminchofont{BIZ-UDMincho-Medium-01.ttf}%
-  \setgothicfont{BIZ-UDGothicR001.ttf}%
+  \setgothicfont{BIZ-UDGothicB001.ttf}%
   \masyu@fontselected{BIZ-UDMincho-Medium-01.ttf}%
-  \masyu@fontselected{BIZ-UDGothicR001.ttf}%
+  \masyu@fontselected{BIZ-UDGothicB001.ttf}%
 }
 
 \masyuMainFontDefine{BIZUDo}{%
@@ -205,20 +228,37 @@
 }
 
 % ---- 数式フォントのプリセット ---------------------------------------------
+% newtxmath は，読み込んだ時点の \rmdefault を数式中の数字などに使う．
+% 本文フォントが決まってから読み込むように，プリアンブルの終わりまで遅らせる
+\let\masyu@latemath\relax
+% fontspec で選んだ書体は newtxmath から使えないので，その間だけ newtxtext の書体名にする
+\def\masyu@settermes{%
+  \@ifpackageloaded{newtxtext}{}{%
+    \@ifpackageloaded{fontspec}{\def\rmdefault{ntxtlf}}{}%
+  }%
+}
+\def\masyu@usenewtxmath{%
+  \def\masyu@latemath{%
+    \@ifpackageloaded{unicode-math}{}{%
+      \let\masyu@rmdefault\rmdefault
+      \masyu@settermes
+      \RequirePackage{newtxmath}%
+      \let\rmdefault\masyu@rmdefault
+      \masyu@packageloaded{newtxmath}%
+    }%
+  }%
+}
+
 \masyuMathFontDefine{default}{%
-  \RequirePackage{newtxmath}%
-  \masyu@packageloaded{newtxmath}%
+  \masyu@usenewtxmath
 }{%
-  \RequirePackage{newtxmath}%
-  \masyu@packageloaded{newtxmath}%
+  \masyu@usenewtxmath
 }
 
 \masyuMathFontDefine{timesnew}{%
-  \RequirePackage{newtxmath}%
-  \masyu@packageloaded{newtxmath}%
+  \masyu@usenewtxmath
 }{%
-  \RequirePackage{newtxmath}%
-  \masyu@packageloaded{newtxmath}%
+  \masyu@usenewtxmath
 }
 
 \masyuMathFontDefine{xits}{%
@@ -231,8 +271,7 @@
   \PackageWarning{masyufont}{%
     Math font `xits' is available only with LuaLaTeX.\MessageBreak
     newtxmath is used instead}%
-  \RequirePackage{newtxmath}%
-  \masyu@packageloaded{newtxmath}%
+  \masyu@usenewtxmath
 }
 
 \endinput
