@@ -21,9 +21,9 @@
 %
 % Usage:
 % \usepackage{masyufont}
-% \masyufont{IPA}            -> IPA Mincho / IPA Gothic, default math font
+% \masyufont{IPA}            -> IPA Mincho / IPA Gothic, math font unchanged
 % \masyufont[xits]{BIZUD}    -> BIZ UD fonts, XITS Math (LuaLaTeX only)
-% When \masyufont is not used, newtxtext and newtxmath are loaded.
+% When \masyufont is not used, no fonts are changed.
 % ----------------------------------------------------------------------------
 
 \NeedsTeXFormat{LaTeX2e}
@@ -80,7 +80,7 @@
 
 % 本文フォントのプリセットのうち，LuaLaTeX で fontspec の命令を使うもの
 % 数式フォントより先に luatexja-fontspec を読み込む必要があるので，別のキーに分けて登録する．
-% newtx だけを使う文書のエンコーディングを変えないように，ここに挙げたものを選んだときだけ読み込む
+% newtx だけを使う文書などのエンコーディングを変えないように，ここに挙げたものを選んだときだけ読み込む
 \def\masyu@needfontspec#1{%
   \@for\masyu@temp:=#1\do{%
     \edef\masyu@temp{\noexpand\define@key[masyu]{prepare}{\masyu@temp}[]}%
@@ -100,28 +100,17 @@
   \fi
   \global\masyu@fontsettrue
   \setkeys*[masyu]{prepare}{#2}%
-  \let\masyu@latemath\relax
+  \def\masyu@mathname{#1}%
   \setkeys[masyu]{mathfont}{#1}%
   \setkeys[masyu]{mainfont}{#2}%
 }
 \@onlypreamble\masyufont
 
-% \masyufont を使わなかったときは既定のプリセットを読み込む
-\AtEndPreamble{%
-  \ifmasyu@fontset\else
-    \masyufont[default]{default}%
-  \fi
-  \masyu@latemath
-}
+\AtEndPreamble{\masyu@latemath}
 
 % ---- 本文フォントのプリセット ---------------------------------------------
-\masyuMainFontDefine{default}{%
-  \RequirePackage{newtxtext}%
-  \masyu@packageloaded{newtxtext}%
-}{%
-  \RequirePackage{newtxtext}%
-  \masyu@packageloaded{newtxtext}%
-}
+% default は書体を変えない
+\masyuMainFontDefine{default}{}{}
 
 \masyuMainFontDefine{timesnew}{%
   \RequirePackage{newtxtext}%
@@ -131,13 +120,19 @@
   \masyu@packageloaded{newtxtext}%
 }
 
+% 数式フォントを指定しなければ，欧文に合わせて newtxmath を使う
+\def\masyu@timesmath{%
+  \ifdefstring{\masyu@mathname}{default}{\masyu@usenewtxmath}{}%
+}
 % 欧文だけを変えるので，\masyufont{BIZUD}\masyufont{TimesNewRoman} のように重ねて使える
 \masyuMainFontDefine{TimesNewRoman}{%
   \setmainfont[Ligatures=TeX]{Times New Roman}%
   \masyu@fontselected{Times New Roman}%
+  \masyu@timesmath
 }{%
   \RequirePackage{newtxtext}%
   \masyu@packageloaded{newtxtext}%
+  \masyu@timesmath
 }
 
 \masyuMainFontDefine{IPA}{%
@@ -166,9 +161,8 @@
   \masyu@fontselected{UDDigiKyokashoN-B.ttc}%
 }
 
+% 和文だけを変える．欧文も BIZ UD にするのは BIZUDo
 \masyuMainFontDefine{BIZUD}{%
-  \setmainfont[Ligatures=TeX,BoldFont={BIZ-UDGothicB.ttc}]{BIZ-UDMinchoM.ttc}%
-  \setsansfont[Ligatures=TeX,BoldFont={BIZ-UDGothicB.ttc}]{BIZ-UDGothicR.ttc}%
   \setmainjfont[Ligatures=TeX,BoldFont={BIZ-UDGothicB.ttc}]{BIZ-UDMinchoM.ttc}%
   \setsansjfont[Ligatures=TeX,BoldFont={BIZ-UDGothicB.ttc}]{BIZ-UDGothicR.ttc}%
   \masyu@fontselected{BIZ-UDMinchoM.ttc}\masyu@fontselected{BIZ-UDGothicR.ttc}%
@@ -232,9 +226,12 @@
 % 本文フォントが決まってから読み込むように，プリアンブルの終わりまで遅らせる
 \let\masyu@latemath\relax
 % fontspec で選んだ書体は newtxmath から使えないので，その間だけ newtxtext の書体名にする
+% 欧文が既定の Latin Modern（lmr）のままなら，本文に合わせてそのまま使う
 \def\masyu@settermes{%
   \@ifpackageloaded{newtxtext}{}{%
-    \@ifpackageloaded{fontspec}{\def\rmdefault{ntxtlf}}{}%
+    \@ifpackageloaded{fontspec}{%
+      \ifdefstring{\rmdefault}{lmr}{}{\def\rmdefault{ntxtlf}}%
+    }{}%
   }%
 }
 \def\masyu@usenewtxmath{%
@@ -249,11 +246,8 @@
   }%
 }
 
-\masyuMathFontDefine{default}{%
-  \masyu@usenewtxmath
-}{%
-  \masyu@usenewtxmath
-}
+% default は書体を変えない
+\masyuMathFontDefine{default}{}{}
 
 \masyuMathFontDefine{timesnew}{%
   \masyu@usenewtxmath

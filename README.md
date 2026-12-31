@@ -16,7 +16,7 @@ License: [MIT License](LICENSE)
 3. プリセットの追加:
   - `\masyuMainFontDefine` と `\masyuMathFontDefine` で，自分のプリセットを登録できます．
 4. 既定の設定:
-  - `\masyufont` を使わなければ，本文・数式とも newtx（Times 系）になります．
+  - `\masyufont` を使わなければ，書体は変わりません．本文・数式とも newtx（Times 系）にするには `\masyufont[timesnew]{timesnew}` と書きます．
 
 ## 動作条件
 
@@ -44,7 +44,7 @@ License: [MIT License](LICENSE)
 
 | コマンド | 説明 |
 | --- | --- |
-| `\masyufont[数式フォント]{本文フォント}` | プリセットを呼び出す．数式フォントを省くと `default` |
+| `\masyufont[数式フォント]{本文フォント}` | プリセットを呼び出す．数式フォントを省くと `default`（書体を変えない） |
 | `\masyuMainFontDefine{名前}{LuaLaTeX での設定}{(u)pLaTeX での設定}` | 本文フォントのプリセットを登録する |
 | `\masyuMathFontDefine{名前}{LuaLaTeX での設定}{(u)pLaTeX での設定}` | 数式フォントのプリセットを登録する |
 
@@ -87,6 +87,6 @@ MIT License の下で配布・改変が可能です．詳細は [LICENSE](LICENS
 
 ## 変更履歴
 
-- Version 0.3 (2027-01-01): BXJS 以外の文書クラスの LuaLaTeX で，`IPA`，`BIZUD` などのプリセットが `\setmainfont` の未定義エラーになる問題を修正（必要なプリセットを選んだときに `luatexja-fontspec` を読み込む）．欧文を Times New Roman にする `TimesNewRoman` プリセットを追加．数式中の数字が Computer Modern になる問題を修正（`newtxmath` をプリアンブルの終わりで読み込む）．`BIZUD` の (u)pLaTeX 用のゴシック体を `BIZ-UDGothicB001.ttf` に変更．
+- Version 0.3 (2027-01-01): `default` プリセットが書体を変えないように変更．`\masyufont` を使わない文書や，数式フォントを省いた文書では newtx を読み込まない（newtx にするには `\masyufont[timesnew]{timesnew}`）．BXJS 以外の文書クラスの LuaLaTeX で，`IPA`，`BIZUD` などのプリセットが `\setmainfont` の未定義エラーになる問題を修正（必要なプリセットを選んだときに `luatexja-fontspec` を読み込む）．欧文を Times New Roman に，数式を `newtxmath` にする `TimesNewRoman` プリセットを追加．数式中の数字が Computer Modern になる問題を修正（`newtxmath` をプリアンブルの終わりで読み込む）．`BIZUD` が LuaLaTeX で欧文の書体を変えないように変更（欧文も BIZ UD にするときは `BIZUDo`）．`BIZUD` の (u)pLaTeX 用のゴシック体を `BIZ-UDGothicB001.ttf` に変更．
 - Version 0.2 (2026-11-26): 読み込み時に未定義の `\@xp` でエラーになり，どのエンジンでも使えなかった問題を修正．`\masyuMathFontDefine` が本文フォント側に登録していた問題，`mika` プリセットの (u)pLaTeX 側で未定義の命令を呼んでいた問題を修正．内部の `\addoption`，`\optiondef` を廃止．ライセンスを MIT License にした．ドキュメント（`masyufont-doc.pdf`）を追加．別パッケージの内容になっていた `masyufont.dtx` と，書きかけの `masyufont.tex` を削除．
 - Version 0.1 (2019-12-12): 初版．
