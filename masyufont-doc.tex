@@ -35,7 +35,7 @@
 \begin{abstract}
 \noindent
 \texttt{masyufont.sty} は，本文フォントと数式フォントをプリセットの名前で選ぶためのパッケージです．
-1つのプリセットに Lua\LaTeX 用と (u)p\LaTeX 用の設定をまとめて持つので，
+1つのプリセットに Lua\LaTeX 用と up\LaTeX 用の設定をまとめて持つので，
 同じソースをどちらのエンジンで組版しても，同じフォントの組み合わせになります．
 \end{abstract}
 
@@ -47,7 +47,7 @@
 \item \textbf{プリセットの名前で選ぶ:}
   \verb|\masyufont{IPA}| のように名前を書くだけで，和文・欧文のフォントをまとめて切り替えます．
 \item \textbf{エンジンの違いを吸収:}
-  Lua\LaTeX では \texttt{luatexja-fontspec} の命令，(u)p\LaTeX では \texttt{pxchfon} の命令でフォントを設定します．
+  Lua\LaTeX では \texttt{luatexja-fontspec} の命令，up\LaTeX では \texttt{pxchfon} の命令でフォントを設定します．
   文書の側でエンジンごとに分岐を書く必要はありません．
 \item \textbf{プリセットの追加:}
   \verb|\masyuMainFontDefine| と \verb|\masyuMathFontDefine| で，自分のプリセットを登録できます．
@@ -69,10 +69,10 @@ MIT License の下で配布・改変が可能です．
 \toprule
 項目 & 条件 \\
 \midrule
-エンジン & Lua\LaTeX，p\LaTeX，up\LaTeX．pdf\LaTeX と Xe\LaTeX ではエラーになります \\
+エンジン & Lua\LaTeX または up\LaTeX を推奨します．p\LaTeX は非推奨です．pdf\LaTeX と Xe\LaTeX ではエラーになります \\
 文書クラス & \texttt{bxjsarticle} などの BXJS 文書クラス（\texttt{ja=standard}）を想定しています \\
-DVI ウェア & (u)p\LaTeX では dvipdfmx を想定しています \\
-依存パッケージ & \texttt{iftex}，\texttt{xkeyval}，\texttt{etoolbox}．(u)p\LaTeX では \texttt{pxchfon}，Lua\LaTeX でフォントを変えるプリセットでは \texttt{luatexja-fontspec} \\
+DVI ウェア & up\LaTeX では dvipdfmx を想定しています \\
+依存パッケージ & \texttt{iftex}，\texttt{xkeyval}，\texttt{etoolbox}．up\LaTeX では \texttt{pxchfon}，Lua\LaTeX でフォントを変えるプリセットでは \texttt{luatexja-fontspec} \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -114,8 +114,8 @@ Lua\LaTeX では，\texttt{default} と \texttt{timesnew} を除く本文フォ�
 \subsection{\texttt{\textbackslash masyuMainFontDefine}，\texttt{\textbackslash masyuMathFontDefine}}
 
 \begin{quote}
-\cs{masyuMainFontDefine}\marg{名前}\marg{Lua\LaTeX での設定}\marg{(u)p\LaTeX での設定}\\
-\cs{masyuMathFontDefine}\marg{名前}\marg{Lua\LaTeX での設定}\marg{(u)p\LaTeX での設定}
+\cs{masyuMainFontDefine}\marg{名前}\marg{Lua\LaTeX での設定}\marg{up\LaTeX での設定}\\
+\cs{masyuMathFontDefine}\marg{名前}\marg{Lua\LaTeX での設定}\marg{up\LaTeX での設定}
 \end{quote}
 
 本文フォント，数式フォントのプリセットを登録します．
@@ -136,7 +136,7 @@ Lua\LaTeX では，\texttt{default} と \texttt{timesnew} を除く本文フォ�
 
 \subsection{パッケージオプション \texttt{alphabet}}
 
-(u)p\LaTeX で，\texttt{pxchfon} を \texttt{alphabet} オプションつきで読み込みます．
+up\LaTeX で，\texttt{pxchfon} を \texttt{alphabet} オプションつきで読み込みます．
 和文フォントの英数字を欧文にも使う設定です．
 指定しなければ \texttt{noalphabet} で読み込みます．
 Lua\LaTeX では効果がなく，警告が出ます．
@@ -157,14 +157,14 @@ IPA フォントと XITS Math は \TeX\ Live に含まれます．
 \midrule
 \texttt{default} & 書体を変えません \\
 \texttt{timesnew} & \texttt{newtxtext} を読み込みます \\
-\texttt{TimesNewRoman} & 欧文ローマン体だけを Times New Roman にします．\cs{masyufont}\marg{BIZUD} の後に重ねて使えます．(u)p\LaTeX では \texttt{newtxtext} を読み込みます．〈数式フォント〉を省くと \texttt{newtxmath} も読み込みます \\
+\texttt{TimesNewRoman} & 欧文ローマン体だけを Times New Roman にします．\cs{masyufont}\marg{BIZUD} の後に重ねて使えます．up\LaTeX では \texttt{newtxtext} を読み込みます．〈数式フォント〉を省くと \texttt{newtxmath} も読み込みます \\
 \texttt{IPA} & 明朝・欧文ローマン体に IPA 明朝，ゴシック・欧文サンセリフ体に IPA ゴシック \\
 \texttt{Kyokasyo} & UD デジタル教科書体（\texttt{UDDigiKyokashoN-R/B}） \\
-\texttt{BIZUD} & 和文を BIZ UD 明朝と BIZ UD ゴシックにします．欧文は変えません．(u)p\LaTeX のゴシックは太字（\texttt{BIZ-UDGothicB001.ttf}）です．p\LaTeX では組版が崩れることがあるので，Lua\LaTeX を勧めます \\
-\texttt{BIZUDo} & \texttt{BIZUD} に加えて，Lua\LaTeX では欧文も BIZ UD にします．(u)p\LaTeX では明朝を \texttt{.ttc} から読み込みます \\
+\texttt{BIZUD} & 和文を BIZ UD 明朝と BIZ UD ゴシックにします．欧文は変えません．up\LaTeX のゴシックは太字（\texttt{BIZ-UDGothicB001.ttf}）です \\
+\texttt{BIZUDo} & \texttt{BIZUD} に加えて，Lua\LaTeX では欧文も BIZ UD にします．up\LaTeX では明朝を \texttt{.ttc} から読み込みます \\
 \texttt{oradano} & Oradano 明朝（\texttt{OradanoGSRR.ttf}）を明朝・ゴシックの両方に使います \\
-\texttt{yumin} & 游明朝（\texttt{yumin.ttf}）．(u)p\LaTeX ではゴシックに游ゴシックを使います \\
-\texttt{mika} & みかちゃんフォント．(u)p\LaTeX では \texttt{pxmika} を読み込み，\cs{normalfont} を書き換えます \\
+\texttt{yumin} & 游明朝（\texttt{yumin.ttf}）．up\LaTeX ではゴシックに游ゴシックを使います \\
+\texttt{mika} & みかちゃんフォント．up\LaTeX では \texttt{pxmika} を読み込み，\cs{normalfont} を書き換えます \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -178,7 +178,7 @@ IPA フォントと XITS Math は \TeX\ Live に含まれます．
 \midrule
 \texttt{default} & 書体を変えません．〈数式フォント〉を省いたときの既定値です \\
 \texttt{timesnew} & プリアンブルの終わりで \texttt{newtxmath} を読み込みます \\
-\texttt{xits} & Lua\LaTeX で \texttt{unicode-math} を読み込み，XITS Math を使います（ISO 方式の字形）．(u)p\LaTeX では警告を出して \texttt{newtxmath} を使います \\
+\texttt{xits} & Lua\LaTeX で \texttt{unicode-math} を読み込み，XITS Math を使います（ISO 方式の字形）．up\LaTeX では警告を出して \texttt{newtxmath} を使います \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -193,7 +193,7 @@ IPA フォントと XITS Math は \TeX\ Live に含まれます．
 \texttt{This package works only with ...} & pdf\LaTeX か Xe\LaTeX で読み込んだ．パッケージは何も定義せずに終わります \\
 \texttt{Undefined key ...}（xkeyval） & 登録されていない名前のプリセットを指定した \\
 \texttt{\textbackslash masyufont is used more than once} & \cs{masyufont} を2回以上使った（警告） \\
-\texttt{Math font `xits' is available only ...} & (u)p\LaTeX で \texttt{xits} を指定した（警告） \\
+\texttt{Math font `xits' is available only ...} & up\LaTeX で \texttt{xits} を指定した（警告） \\
 \texttt{Option `alphabet' is available only ...} & Lua\LaTeX で \texttt{alphabet} を指定した（警告） \\
 \bottomrule
 \end{tabularx}
@@ -205,13 +205,14 @@ IPA フォントと XITS Math は \TeX\ Live に含まれます．
 \item フォントのファイル名は，作者の環境に合わせたものです．
   手元のファイル名が異なるときは，\verb|\masyuMainFontDefine| で同じ名前のプリセットを登録し直してください．
 \item \texttt{timesnew}，\texttt{TimesNewRoman}，\texttt{xits} のプリセットはパッケージを読み込むので，\verb|\masyufont| はプリアンブルの中で，ほかのフォント関連のパッケージより前に書くと安全です．
-\item \texttt{mika} は (u)p\LaTeX で \verb|\normalfont| と \verb|\headfont| を書き換えます．文書クラスの見出しの書体設定と干渉することがあります．
+\item \texttt{mika} は up\LaTeX で \verb|\normalfont| と \verb|\headfont| を書き換えます．文書クラスの見出しの書体設定と干渉することがあります．
 \end{itemize}
 
 \section{更新履歴}
 
 \begin{description}
 \item[Version 0.3 (2027-01-01)]
+  推奨するエンジンを Lua\LaTeX と up\LaTeX とし，p\LaTeX を非推奨に変更．
   \texttt{default} プリセットが書体を変えないように変更．\verb|\masyufont| を使わない文書や，〈数式フォント〉を省いた文書では newtx を読み込みません．
   BXJS 以外の文書クラスの Lua\LaTeX で，\texttt{IPA}，\texttt{BIZUD} などのプリセットが \verb|\setmainfont| の未定義エラーになる問題を修正．
   \texttt{TimesNewRoman} プリセットを追加．
